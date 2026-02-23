@@ -34,8 +34,11 @@ There are two ways to install the Hyxi Cloud integration. Using HACS is highly r
 
 Once installed and restarted, follow these steps to link your account:
 
-Ensure you have a developer account and have created an application to obtain an Access Key and Secret Key. See [Step 1 & 2 of the Quick Start Guide](https://open.hyxicloud.com/#/quickStart) for details.
-**Important:** Use the same email address that your devices are registered to in the HYXi app.
+_Ensure you have a developer account and have created an application to obtain an Access Key and Secret Key. See [Step 1 & 2 of the Quick Start Guide](https://open.hyxicloud.com/#/quickStart) for details._
+
+```
+Important: Use the same email address that your devices are registered to in the HYXi app.
+```
 
 1. Go to **Settings** > **Devices & Services**.
 2. Click **Add Integration** in the bottom right.
