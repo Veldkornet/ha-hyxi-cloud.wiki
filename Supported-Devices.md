@@ -19,7 +19,7 @@ Unfortunately, there is no documentation from HYXi about which information each 
 
 In order to support other devices, we need to know what data each device provides. To cater for this, there is built-in DEBUG logging which will display this information, even for devices which have not yet been tested.
 
-Paste these DEBUG logs (replace any sensitive information like your real serial numbers if you prefer), to a [GitHub issue](https://github.com/Veldkornet/ha-hyxi-cloud/issues/new/choose) and I can map this information to the device!
+Paste these DEBUG logs (replace any sensitive information like your real serial numbers if you prefer), to a [GitHub issue](https://github.com/Veldkornet/ha-hyxi-cloud/issues/new?template=new_device.yml) and I can map this information to the device!
 
 Sample log snippet:
 ```
