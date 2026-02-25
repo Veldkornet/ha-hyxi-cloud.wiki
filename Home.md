@@ -4,6 +4,7 @@ This integration brings data from the HYXiPower inverter platform into Home Assi
 
 ### 📖 Navigation
 * [[Installation Guide]]
+* [[Supported Devices]]
 * [[Available Sensors]]
 * [[Energy Dashboard Setup]]
 * [[Troubleshooting]]
