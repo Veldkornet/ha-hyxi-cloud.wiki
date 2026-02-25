@@ -36,7 +36,7 @@ Sample log snippet:
 1. HomeAssistant will automatically popup with a location to save the log for download.
 1. Alternatively, you can find the logs under System > Logs. You may need to select the three vertical dots (⋮) and select "Show raw logs" before you see them though.
 
-Note: If you don’t see the “Enable Debug Logging”, check that your user profile has Advanced Mode enabled (see below).
+_**Note:** If you don’t see the “Enable Debug Logging”, check that your user profile has Advanced Mode enabled (see below)._
 
 ### 💪 Enable Advanced Mode
 * Click on your Profile Name (the circle at the bottom of the left sidebar).
