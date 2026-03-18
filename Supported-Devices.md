@@ -31,6 +31,7 @@ Sample log snippet:
 1. Find the HYXi Cloud integration card.
 1. Click the three vertical dots (⋮) in the bottom right corner of that card.
 1. Select Enable debug logging. _**Note:** A small “bug” icon will appear on the card to show it’s active._
+1. Click the three vertical dots (⋮) Next to the HYXI Cloud configuration entry and select “Reload”
 1. Wait for 5–10 minutes to ensure the integration has performed at least one or two “fetch” cycles (since your interval is 5 minutes).
 1. Go back to the same menu (three dots) and click Disable debug logging.
 1. HomeAssistant will automatically popup with a location to save the log for download.
