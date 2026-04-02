@@ -13,6 +13,7 @@ Unfortunately, there is no documentation from HYXi about which information each 
 | **String Inverter** | ⚠️ Untested | **PV:** Power, String Volts/Amps <br> **AC:** Output Power, Daily/Total Yield, Bus Voltage, Temperature |
 | **Micro Inverter** | ⚠️ Untested | **Module:** DC Input Power, AC Voltage, Frequency, Daily Energy, Internal Temp |
 | **Smart Meter** | ⚠️ Untested | **Grid:** Active/Reactive Power, Voltage, Export Energy, Import Energy |
+| **HALO** | 🧪 In Progress | The HALO is not yet fully supported by the HYXI Cloud natively, hence it's not yet possible to obtain all details via teh API. |
 
 ## 🆕 Support for New Devices
 
