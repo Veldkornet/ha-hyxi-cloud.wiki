@@ -6,14 +6,13 @@ Unfortunately, there is no documentation from HYXi about which information each 
 
 ## ✅ Tested Devices
 
-| Device Type | HYXi API Code | Status | Supported Sensors |
-| :--- | :--- | :--- | :--- |
-| **Hybrid Inverter** | `HYBRID_INVERTER`, `ALL_IN_ONE` | ✅ **Tested** | Solar, Battery, Grid, Diagnostics |
-| **Data Collector** | `COLLECTOR`, `DMU` | ✅ **Tested** | Heartbeat (`last_seen`) |
-| **String Inverter** | `STRING_INVERTER` | ⚠️ *Untested* | Solar, Diagnostics |
-| **Micro Inverter** | `MICRO_INVERTER` | ⚠️ *Untested* | Solar, Diagnostics |
-| **Standalone Battery** | `ENERGY_STORAGE_BATTERY`, `AC_BATTERY`, `EMS` | ⚠️ *Untested* | Battery SOC, Power, Health |
-| **Smart Meter** | `METER` | ⚠️ *Untested* | Grid Import/Export, Home Load |
+| Device Type | Status | Key Entities Provided |
+| :--- | :--- | :--- |
+| **Hybrid & All-in-One** | ✅ Tested | **PV:** Power, Voltage (String 1/2), Current, Daily/Total Yield <br> **Battery:** SOC, Power (Charge/Discharge), Voltage, Current, SOH, **Capacity (kWh)**, **Max Power**, Temp <br> **Grid:** Import/Export Power, Load Power, Voltage, Frequency, **Phase(1/2/3) Volts/Amps/Power**, **Bus Voltage** <br> **System:** Internal Temp, Running State, Fault Codes |
+| **Data Collector** | ✅ Tested | **Diagnostics:** Signal Intensity (RSSI/%), Heartbeat, Heartbeat Interval, Last Seen, **WiFi Version**, **Comm Mode** |
+| **String Inverter** | ⚠️ Untested | **PV:** Power, String Volts/Amps <br> **AC:** Output Power, Daily/Total Yield, Bus Voltage, Temperature |
+| **Micro Inverter** | ⚠️ Untested | **Module:** DC Input Power, AC Voltage, Frequency, Daily Energy, Internal Temp |
+| **Smart Meter** | ⚠️ Untested | **Grid:** Active/Reactive Power, Voltage, Export Energy, Import Energy |
 
 ## 🆕 Support for New Devices
 
