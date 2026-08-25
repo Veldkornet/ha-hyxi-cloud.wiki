@@ -9,6 +9,33 @@
 ## Data not updating
 The HYXi Cloud API typically updates every 5–10 minutes. If the app shows new data but Home Assistant doesn't, wait at least 15 minutes before assuming there is an error.
 
+## Local Modbus (RS485) issues
+_Only relevant if you set up the **Local Modbus** transport instead of the cloud — see [[Local Modbus RS485]]._
+
+* **Setup can't detect my inverter family.** Double-check wiring and serial settings (115200bps, no parity, 8 data bits, 1 stop bit) and, for a TCP gateway, that it's actually forwarding raw RTU frames or speaking Modbus-TCP — not filtering or repackaging them. `docs/modbus-provenance.md` in the repo has per-model pinouts.
+* **Connection Type sensor says the wrong transport, or is missing.** It reflects how that config entry was set up; if you need to switch a Cloud entry to Modbus (or vice versa) it currently needs to be removed and re-added rather than reconfigured in place.
+
+## Real-Time Push Subscription lockouts
+_Only relevant if you enabled **Real-Time Telemetry & Alarm Push** in Configure._
+
+If registration fails with error `B004002` ("device serial number has been subscribed to repeatedly"), an active or orphaned subscription is still registered on the HYXI Cloud server:
+1. Open your inverter device's **Subscription Status** sensor and check its `known_subscription_codes` attribute (this list persists across integration reinstalls).
+2. Go to **Developer Tools > Actions** (or **Services** on older Home Assistant).
+3. Call **HYXI: Cancel Subscription** (`hyxi_cloud.cancel_subscription`) with the subscription code to manually tear it down on HYXI's server.
+
+## Energy Manager not doing what I expect
+_Only relevant if you enabled the [[Local Energy Manager]]._
+
+Check the **EM Status** sensor first — it tells you why nothing is happening before you dig further:
+| Status | Meaning |
+| :--- | :--- |
+| `disabled` | The Energy Manager switch is off, or Device Control & Protection isn't enabled |
+| `stopped` | Master switch is off |
+| `cooldown` | Working as intended — waiting out a mode-switch or power-adjust cooldown period |
+| `dry_run` | Dry-Run Mode is on — decisions are logged and events fire, but no commands are sent to the inverter |
+| `error` | Something failed — check the logs |
+| `running` | Normal operation — check **EM Decision** for which priority is currently active |
+
 ---
 
 ## ⏱️ Understanding Data Timestamps

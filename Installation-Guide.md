@@ -13,9 +13,11 @@ There are two ways to install the Hyxi Cloud integration. Using HACS is highly r
 
 ### Step 2: Install
 1. Click **Explore & Download Repositories** in the bottom right.
-2. Search for **Hyxi Cloud**.
-3. Click **Download** and select the latest version (v1.0.8 or higher).
+2. Search for **HYXI**.
+3. Click **Download**.
 4. **Restart Home Assistant.**
+
+_Want an upcoming feature before it reaches stable? See [Trying Upcoming Features (Beta Channel)](https://github.com/Veldkornet/ha-hyxi-cloud#trying-upcoming-features-beta-channel) in the README._
 
 ---
 
@@ -32,20 +34,36 @@ There are two ways to install the Hyxi Cloud integration. Using HACS is highly r
 
 ## Configuration
 
-Once installed and restarted, follow these steps to link your account:
+Once installed and restarted, go to **Settings** > **Devices & Services** > **Add Integration** and search for **HYXI**. Setup opens with a choice of **transport**:
 
-_Ensure you have a developer account and have created an application to obtain an Access Key and Secret Key. See [Step 1 & 2 of the Quick Start Guide](https://open.hyxicloud.com/#/quickStart) for details._
+| Transport | Needs | Best for |
+| :--- | :--- | :--- |
+| **HYXI Cloud** (default) | An Open API Access Key + Secret Key | Most users — multi-device discovery, real-time push, remote access |
+| **Local Modbus (RS485)** | A wired RS485 connection (USB adapter or TCP gateway) to one inverter | No account/internet dependency, faster polling — see [[Local Modbus RS485]] for its own setup steps |
+
+The rest of this page covers the **HYXI Cloud** path.
+
+### Getting your Access Key and Secret Key
 
 ```
-Important: Use the same email address that your devices are registered to in the HYXi app.
+Important: This integration does NOT use your HYXi mobile app email/password to log in.
+It authenticates with Open API credentials instead.
 ```
+
+1. Log in to the [HYXIPower Developer Platform](https://open.hyxicloud.com/#/quickStart) using the **same email address** your devices are registered to in the HYXi app.
+2. Create an **Application** to generate an **Access Key (AK)** and **Secret Key (SK)**.
+
+### Adding the integration
 
 1. Go to **Settings** > **Devices & Services**.
-2. Click **Add Integration** in the bottom right.
-3. Search for **Hyxi Cloud**.
-4. Enter your Hyxi App credentials:
-   * **Username:** Your email or phone number.
-   * **Password:** Your Hyxi app password.
+2. Click **Add Integration** in the bottom right and search for **HYXI**.
+3. Leave the transport as **HYXI Cloud (online account)**.
+4. Enter:
+   * **Access Key**
+   * **Secret Key**
+   * **Region** — Europe, North America, or China, matching where your HYXi account is registered.
 5. Click **Submit**.
 
-The integration will automatically discover your Inverter and all associated sensors.
+The integration will automatically discover your inverter and all associated sensors. See [[Supported Devices]] for what to expect per device type, and [[Available Sensors]] for the entities it creates.
+
+Optional features (adjustable later under **Configure** on the integration card) include polling interval, device control, real-time push subscriptions, and the Energy Manager — see the README's [Optional Features](https://github.com/Veldkornet/ha-hyxi-cloud#optional-features-options-flow) section for the full list.

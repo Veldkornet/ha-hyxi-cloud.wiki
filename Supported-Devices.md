@@ -1,25 +1,48 @@
 # 🔌 Supported Devices
 
-The integration dynamically adapts to your hardware based on the device types reported by the HYXi Cloud. 
+The integration dynamically adapts to your hardware based on the device types reported by HYXI Cloud (or detected automatically over [[Local Modbus RS485]]).
 
-Unfortunately, there is no documentation from HYXi about which information each device type provides. The table below lists the devices which have been tested.
+> **Dynamic Discovery:** Even a device listed below as "Untested" will automatically populate with basic diagnostic entities and any known mapped entities — it isn't all-or-nothing. Full sensor mapping is applied once a device type is confirmed by a real user.
 
-## ✅ Tested Devices
+Unfortunately, HYXI doesn't publish which fields each device type reports, so the table below reflects what's actually been confirmed against real hardware.
+
+## ☁️ HYXI Cloud — Tested Devices
 
 | Device Type | Status | Key Entities Provided |
 | :--- | :--- | :--- |
-| **Hybrid & All-in-One** | ✅ Tested | **PV:** Power, Voltage (String 1/2), Current, Daily/Total Yield <br> **Battery:** SOC, Power (Charge/Discharge), Voltage, Current, SOH, **Capacity (kWh)**, **Max Power**, Temp <br> **Grid:** Import/Export Power, Load Power, Voltage, Frequency, **Phase(1/2/3) Volts/Amps/Power**, **Bus Voltage** <br> **System:** Internal Temp, Running State, Fault Codes |
-| **Data Collector** | ✅ Tested | **Diagnostics:** Signal Intensity (RSSI/%), Heartbeat, Heartbeat Interval, Last Seen, **WiFi Version**, **Comm Mode** |
+| **Hybrid & All-in-One** | ✅ Tested | **PV:** Power, Voltage (String 1/2), Current, Daily/Total Yield <br> **Battery:** SOC, Power (Charge/Discharge), Voltage, Current, SOH, Capacity (kWh), Max Chg/Disch Power, Temp <br> **Grid:** Import/Export Power, Load Power, Voltage, Frequency, Phase (1/2/3) Volts/Amps/Power, Bus Voltage <br> **System:** Internal Temp, Running State, Fault Codes |
+| **Data Collector** | ✅ Tested | **Diagnostics:** Signal Intensity (RSSI/%), Heartbeat, Heartbeat Interval, Last Seen, WiFi Version, Comm Mode, App Version |
 | **String Inverter** | ⚠️ Untested | **PV:** Power, String Volts/Amps <br> **AC:** Output Power, Daily/Total Yield, Bus Voltage, Temperature |
 | **Micro Inverter** | ⚠️ Untested | **Module:** DC Input Power, AC Voltage, Frequency, Daily Energy, Internal Temp |
 | **Smart Meter** | ⚠️ Untested | **Grid:** Active/Reactive Power, Voltage, Export Energy, Import Energy |
-| **HALO** | 🧪 In Progress | The HALO is not yet fully supported by the HYXI Cloud natively, hence it's not yet possible to obtain all details via teh API. |
+| **Micro ESS (HALO)** | 🧪 In Progress | HALO isn't yet fully supported natively by HYXI Cloud, so not all detail is obtainable via that API. **Local Modbus support is further along** — see below. |
+
+### 🤝 Call for Testers
+
+Do you own a **String Inverter, Micro Inverter, Standalone Battery, or Multiple Batteries**? Your data can help move these to ✅ Tested — multiple batteries behind one inverter would be a great addition to confirm.
+
+1. Enable Debug Logging in Home Assistant for this integration (steps below).
+2. Open a [GitHub Issue](https://github.com/Veldkornet/ha-hyxi-cloud/issues/new?template=new_device.yml) with a snippet of the debug log output (mask or remove real serial numbers if you prefer — recent releases mask them automatically).
+3. We verify the sensor mappings and update the integration.
+
+---
+
+## 📟 Local Modbus (RS485) — Supported Models
+
+A separate, smaller set of models is supported over a direct wired RS485 connection instead of the cloud — see [[Local Modbus RS485]] for setup.
+
+| Family | Models | Register map source |
+| :--- | :--- | :--- |
+| **Hybrid Inverter** | HYX-H(5~12)K-HT *(incl. H10K-HT)*, HYX-H(15~25)K-HT, HYX-H(6~15)K-HTA, HYX-H(6~15)K-HTAC | HYXIPower *RS485_MODBUS RTU Hybrid Inverter Protocol*, V4.1 |
+| **Micro ESS (HALO)** | HYX-MS3000AC | HYXIPower *Micro Storage RS485 MODBUS* protocol, V1.0 |
+
+Reads work reliably for both. Full per-register provenance lives in [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md).
+
+---
 
 ## 🆕 Support for New Devices
 
-In order to support other devices, we need to know what data each device provides. To cater for this, there is built-in DEBUG logging which will display this information, even for devices which have not yet been tested.
-
-Paste these DEBUG logs (replace any sensitive information like your real serial numbers if you prefer), to a [GitHub issue](https://github.com/Veldkornet/ha-hyxi-cloud/issues/new?template=new_device.yml) and I can map this information to the device!
+To support other devices, we need to know what data each device provides. Built-in DEBUG logging displays this, even for devices that haven't been tested yet.
 
 Sample log snippet:
 ```
@@ -27,19 +50,18 @@ Sample log snippet:
 ```
 
 ### 🪲 Enabling DEBUG Logging
-1. Go to Settings > Devices & Services .
-1. Find the HYXi Cloud integration card.
-1. Click the three vertical dots (⋮) in the bottom right corner of that card.
-1. Select Enable debug logging. _**Note:** A small “bug” icon will appear on the card to show it’s active._
-1. Click the three vertical dots (⋮) Next to the HYXI Cloud configuration entry and select “Reload”
-1. Wait for 5–10 minutes to ensure the integration has performed at least one or two “fetch” cycles (since your interval is 5 minutes).
-1. Go back to the same menu (three dots) and click Disable debug logging.
-1. HomeAssistant will automatically popup with a location to save the log for download.
-1. Alternatively, you can find the logs under System > Logs. You may need to select the three vertical dots (⋮) and select "Show raw logs" before you see them though.
+1. Go to **Settings > Devices & Services**.
+2. Find the HYXI integration card.
+3. Click the three vertical dots (⋮) in the bottom right corner of that card.
+4. Select **Enable debug logging**. _A small "bug" icon appears on the card while it's active._
+5. Click the three vertical dots (⋮) next to the HYXI configuration entry and select **Reload**.
+6. Wait 5–10 minutes to let the integration complete at least one or two fetch cycles.
+7. Go back to the same menu and click **Disable debug logging** — Home Assistant will prompt you to save the log file.
+8. Alternatively, find the logs under **System > Logs** (you may need **Show raw logs** from the three-dot menu to see them).
 
-_**Note:** If you don’t see the “Enable Debug Logging”, check that your user profile has Advanced Mode enabled (see below)._
+_If you don't see "Enable Debug Logging," check that your user profile has Advanced Mode enabled (below)._
 
 ### 💪 Enable Advanced Mode
-* Click on your Profile Name (the circle at the bottom of the left sidebar).
-* Scroll down to Advanced Mode and toggle it ON.
-* Go back to the Integration card and check the three dots again.
+* Click your profile name (the circle at the bottom of the left sidebar).
+* Scroll to **Advanced Mode** and toggle it on.
+* Go back to the integration card and check the three dots again.

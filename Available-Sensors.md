@@ -1,26 +1,32 @@
 # Available Sensors
 
-The **Hyxi Cloud** integration automatically discovers sensors based on your hardware (Inverters and Batteries). Below is the standard list of sensors provided for Hybrid Inverter systems.
+The **HYXI** integration discovers sensors dynamically based on your hardware and connection type ([[Supported Devices]]) — nothing here is a fixed set every install gets. The integration currently ships **154 sensor entities plus 5 binary sensors**, so this page groups them by category with the most useful ones per group, rather than listing all 154 — the full definitive list is always in [`strings.json`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/custom_components/hyxi_cloud/strings.json) in the repo, or just browse **Settings > Devices & Services > HYXI > (your device) > \_\_ entities**.
 
-### ☀️ Solar Production
-| Sensor ID | Name | Unit | Description |
-| :--- | :--- | :--- | :--- |
-| `sensor.hyxi_pv_power` | PV Power | W | Current real-time solar production. |
-| `sensor.hyxi_daily_yield` | Daily Yield | kWh | Solar energy produced today. |
-| `sensor.hyxi_total_yield` | Total Yield | kWh | Cumulative lifetime solar production. |
+### A note on entity IDs
 
-### 🔋 Battery Storage
-| Sensor ID | Name | Unit | Description |
-| :--- | :--- | :--- | :--- |
-| `sensor.hyxi_battery_soc` | Battery SoC | % | Current battery state of charge. |
-| `sensor.hyxi_battery_power` | Battery Power | W | Real-time flow (+ for charging, - for discharging). |
-| `sensor.hyxi_daily_charge` | Daily Charge | kWh | Energy sent to battery today. |
-| `sensor.hyxi_daily_discharge` | Daily Discharge | kWh | Energy pulled from battery today. |
-| `sensor.hyxi_total_charge` | Total Charge | kWh | Cumulative energy sent to battery. |
-| `sensor.hyxi_total_discharge` | Total Discharge | kWh | Cumulative energy pulled from battery. |
+There's no fixed `sensor.hyxi_xxx` ID scheme. This integration uses Home Assistant's "has entity name" model — your entity IDs are generated from **your device's name** plus the sensor's name. For example, an inverter device named `Hybrid Inverter` with the "Battery State of Charge" sensor becomes `sensor.hybrid_inverter_battery_state_of_charge`. If you rename the device in Home Assistant, new entity IDs follow.
+
+---
+
+### ☀️ Solar / PV Production
+Solar Power, PV Power, PV1–PV4 Voltage/Current/Power (per-string), PV Voltage, Yield Today (PV), Energy Today, Total Energy Yield (and Yield B/C on multi-MPPT devices), PV Quantity, and (on systems with microinverters) Microinverters Total AC Power / Total Daily Yield.
+
+### 🔋 Battery & BMS
+State of Charge, Power (several variants depending on device: raw, EMS-reported), Voltage, Current, State of Health, Pack Temp, Max/Min Cell Voltage & Temperature, Max Charging/Discharging Current, BMS State, Operating Status, Battery Alarms 1–3, Capacity (kWh and Ah), Nominal Capacity, Pack Count, Max Charge/Discharge Limit, Charge/Discharge Voltage/Current/Power, Daily Charge/Discharge, Total Battery Charge/Discharge (the sensors to use for the Energy Dashboard — see [[Energy Dashboard Setup]]), LLC Bus Voltage.
 
 ### 🏠 Grid & Load
-| Sensor ID | Name | Unit | Description |
-| :--- | :--- | :--- | :--- |
-| `sensor.hyxi_grid_power` | Grid Power | W | Real-time grid flow (+ for import, - for export). |
-| `sensor.hyxi_load_power` | Load Power | W | Current total house power consumption. |
+Home Load, Grid Import/Export (instantaneous), On-grid Power/Reactive Power/Power Factor/Apparent Power, On-grid Frequency, Grid Frequency, Grid Status/Mode/Connection Status, Phase 1/2/3 Voltage/Current/Power (both grid-side and load-side), Off-grid (backup) Frequency/Power/Voltage/Current on systems with a backup output, Total Grid Import/Export Energy, Grid Import Energy Today, Reactive Power.
+
+### 🌡️ System & Status
+Internal/AC-side/DC-side/Ambient/Boost/DSP Temperature, Bus Voltage, Rated Power/Voltage/Frequency, Device State/Type, Inverter Status, Fault Status, Run Command, Operating Mode, Insulation Resistance, Leakage Current, Self-test Status, Switch Status, Meter Online, Connected Devices (child device count), AC Energy/Power/Voltage.
+
+### 📡 Connectivity & Cloud Diagnostics
+Connection Status *(binary)*, Active Problems *(binary)*, Data Collection Time, Last Cloud Sync, Integration Last Updated — see [[Troubleshooting]] for how to read these three together — plus Wi-Fi Signal Strength/Quality, Wi-Fi Module Software, Application Software, Control Software (Master/Secondary), Communication Mode, Connection Type (Cloud vs. Modbus), Real-Time Subscription Status, Work Mode *(binary)*, Last Sent Mode.
+
+### 🔋 Energy Manager (Beta)
+EM Decision, EM Last Action, EM Status, Battery Energy Available, Hours Until Sunrise/Sunset, P1 Average Power, plus Night Mode Active and High Load Detected *(binary)*. Only created if you've enabled the Energy Manager — see [[Local Energy Manager]] for the full entity reference.
+
+---
+
+### 🔧 Controls (switches, numbers, buttons)
+Separate from the read-only sensors above: mode buttons, peak shaving, charge/discharge power targets, SOC protection thresholds, microinverter controls, and Energy Manager parameters are all their own entity domains (`switch`, `number`, `button`), hidden by default until you enable **Device Control & Protection**. See the README's [Device Control](https://github.com/Veldkornet/ha-hyxi-cloud#-device-control) section for the full controlId mapping per device type, and [[Local Energy Manager]] for that feature's specific controls.

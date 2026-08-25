@@ -1,27 +1,25 @@
 # ⚡ Energy Dashboard Configuration
 
-To get your Hyxi data into the Home Assistant Energy Dashboard, follow these steps. 
+To get your HYXI data into the Home Assistant Energy Dashboard, follow these steps.
 
-> **Prerequisite:** Ensure you are running version **v1.0.9** or higher, which adds the necessary `device_class` and `state_class` attributes to the sensors.
+> **Entity IDs below are examples.** This integration generates entity IDs from your device's name, so yours will be `sensor.<your_device_name>_...` rather than a fixed ID — see [[Available Sensors]] for how that works. Look for the sensor by its **friendly name** in the dashboard's picker; it does the matching for you.
 
 ### 1. Solar Production
-In the Energy Dashboard, under **Solar Production**, add the following sensor:
-* **Sensor:** `sensor.hyxi_total_yield`
-* **Why:** This is a "Total Increasing" sensor that tracks lifetime production, allowing HA to calculate daily/hourly statistics.
+In the Energy Dashboard, under **Solar Production**, add your inverter's:
+* **Sensor:** *Total Energy Yield*
+* **Why:** A "Total Increasing" sensor tracking lifetime production, so HA can calculate daily/hourly statistics from it.
 
 ### 2. Battery System
-In the **Battery System** section, you need to configure both directions:
+In the **Battery System** section, configure both directions using your inverter's:
 
-* **Energy going into the battery:**
-  * **Sensor:** `sensor.hyxi_total_charge`
-* **Energy coming out of the battery:**
-  * **Sensor:** `sensor.hyxi_total_discharge`
+* **Energy going into the battery:** *Total Battery Charge*
+* **Energy coming out of the battery:** *Total Battery Discharge*
 
 ### 3. Grid Consumption (Optional)
-If your Hyxi system has a smart meter installed, you can track grid imports/exports.
-* **Grid Consumption:** Use your total grid import sensor (e.g., `sensor.hyxi_total_import`).
-* **Return to Grid:** Use your total grid export sensor (e.g., `sensor.hyxi_total_export`).
+If your HYXI system reports grid import/export (via a smart meter or a hybrid inverter that measures it directly), use:
+* **Grid Consumption:** *Total Grid Import Energy*
+* **Return to Grid:** *Total Grid Export Energy*
 
 ### 🔍 Troubleshooting
-* **Sensor not appearing?** It can take up to 2 hours for new sensors to appear in the Energy Dashboard dropdown after an update.
-* **Negative Values?** If your battery discharge shows as negative, ensure your `sensor.py` logic converts it to a positive absolute value for the dashboard.
+* **Sensor not appearing?** It can take a little while for newly created sensors to show up in the Energy Dashboard's picker after install/update — reload the integration and check again if it doesn't show immediately.
+* **Values look off?** The integration includes glitch filtering for impossible energy spikes/dips from cloud reporting delays; if a total-increasing sensor briefly resets or dips, that's expected on the raw feed and should be smoothed by the filtering, not compensated for manually.
