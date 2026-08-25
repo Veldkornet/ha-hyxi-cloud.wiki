@@ -24,7 +24,7 @@ Every register's provenance — which vendor document it came from, what's confi
 
 You don't need to know your exact inverter family or wire framing ahead of time — the integration probes the bus during setup and detects both automatically.
 
-1. Wire your RS485 adapter to the inverter. Serial settings are **115200bps, no parity, 8 data bits, 1 stop bit** for both families — but Hybrid and HALO use different physical pins and different minimum spacing between frames; see `docs/modbus-provenance.md` for the pinout of your specific model.
+1. Wire your RS485 adapter to the inverter. Serial settings are **115200bps, no parity, 8 data bits, 1 stop bit** for both families — but Hybrid and HALO use different physical pins; see `docs/modbus-provenance.md` for the pinout of your specific model. The two families also need a different minimum gap between messages — **Hybrid: >500ms, HALO: >200ms** — which the integration applies automatically once it detects your family, so it's nothing you need to configure, but it's worth knowing if you're troubleshooting timeouts on a slower adapter.
 2. Go to **Settings** > **Devices & Services** > **Add Integration** > **HYXI**.
 3. Choose **Local Modbus (RS485, no account)** as the transport.
 4. Choose your connection type:
