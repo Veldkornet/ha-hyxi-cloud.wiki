@@ -20,18 +20,37 @@ Both maps cover live telemetry (grid/off-grid power, PV strings, battery/BMS det
 
 Every register's provenance — which vendor document it came from, what's confirmed against real hardware vs. inferred, and known caveats — is tracked in [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) in the repo. That file is the source of truth if a value looks wrong; this page is just the setup guide.
 
+## Wiring
+
+| Family | Connector | Pins | Serial settings |
+| :--- | :--- | :--- | :--- |
+| **Hybrid Inverter** | Inverter's COM port (RJ45) | PIN5 = RS485 A, PIN6 = RS485 B | 115200bps, no parity, 8 data bits, 1 stop bit |
+| **Micro ESS (HALO)** | Not specified by HYXI | *Unconfirmed — see below* | 115200bps, no parity, 8 data bits, 1 stop bit |
+
+> **HALO's connector isn't documented anywhere.** HYXI's own *Micro Storage RS485 MODBUS* protocol document gives only the serial parameters above — no pin numbers, no terminal labels, no connector type. Don't assume it matches Hybrid's RJ45/PIN5-6 layout. If you're wiring a HALO/HYX-MS3000AC, confirm A/B from the unit's own labeled terminals (or HYXI support) rather than guessing.
+
+Both families also require a minimum gap between messages before the next one — **Hybrid: >500ms, HALO: >200ms** — which the integration applies automatically once it detects your family, so it's nothing you need to configure, but it's worth knowing if you're troubleshooting timeouts on a slower adapter.
+
 ## Setup
 
 You don't need to know your exact inverter family or wire framing ahead of time — the integration probes the bus during setup and detects both automatically.
 
-1. Wire your RS485 adapter to the inverter. Serial settings are **115200bps, no parity, 8 data bits, 1 stop bit** for both families — but Hybrid and HALO use different physical pins; see `docs/modbus-provenance.md` for the pinout of your specific model. The two families also need a different minimum gap between messages — **Hybrid: >500ms, HALO: >200ms** — which the integration applies automatically once it detects your family, so it's nothing you need to configure, but it's worth knowing if you're troubleshooting timeouts on a slower adapter.
+1. Wire your RS485 adapter to the inverter per the table above.
 2. Go to **Settings** > **Devices & Services** > **Add Integration** > **HYXI**.
 3. Choose **Local Modbus (RS485, no account)** as the transport.
 4. Choose your connection type:
    * **Serial port** — a USB RS485 adapter plugged directly into the Home Assistant host. Enter the device path and baud rate.
-   * **Modbus TCP gateway** — an RS485-to-Ethernet adapter. Enter its host and port. Both a transparent/passthrough gateway (raw RTU frames tunneled over TCP, e.g. Waveshare's "Protocol: None") and one that speaks native Modbus-TCP framing (e.g. Waveshare's "Modbus TCP to RTU") are detected automatically — you don't need to know which yours is.
+   * **Modbus TCP gateway** — an RS485-to-Ethernet adapter. See [Configuring a TCP gateway](#configuring-a-tcp-gateway) below.
 5. Enter the **slave address** (unit ID) — 1 is the usual default.
 6. Submit. The integration probes the bus, identifies the family, and creates the matching entities.
+
+### Configuring a TCP gateway
+
+If you're using an RS485-to-Ethernet gateway rather than a USB adapter, its serial side needs to match the table above — **115200bps, no parity, 8 data bits, 1 stop bit** for either family. Beyond that:
+
+* **Protocol/mode** — either works, and both are detected automatically: a gateway that speaks native Modbus-TCP/MBAP framing and translates to RTU on the wire (e.g. Waveshare's **"Modbus TCP to RTU"**) is tried first, then a transparent/passthrough gateway that just tunnels raw RTU frames over TCP (e.g. Waveshare's **"Protocol: None"**). You don't need to know which yours is, but if your gateway lets you pick, the MBAP-translating mode gets identified fastest.
+* **Port** — 502 is the Modbus-TCP default; use whatever the gateway is actually configured to.
+* **Slave/unit ID** — must match the inverter's own Modbus address, not an address you invent for the gateway. Both families default to **1**: Hybrid's address lives in register 3121, HALO's in register 4004 — change it on the inverter/HALO itself first if you need something else.
 
 ## Known caveats
 
