@@ -25,9 +25,9 @@ Every register's provenance — which vendor document it came from, what's confi
 | Family | Connector | Pins | Serial settings |
 | :--- | :--- | :--- | :--- |
 | **Hybrid Inverter** | Inverter's COM port (RJ45) | PIN5 = RS485 A, PIN6 = RS485 B | 115200bps, no parity, 8 data bits, 1 stop bit |
-| **Micro ESS (HALO)** | Not specified by HYXI | *Unconfirmed — see below* | 115200bps, no parity, 8 data bits, 1 stop bit |
+| **Micro ESS (HALO)** | Not specified by HYXI's protocol document | *Reported:* PIN7 = RS485 A, PIN8 = RS485 B *(unverified — see below)* | 115200bps, no parity, 8 data bits, 1 stop bit |
 
-> **HALO's connector isn't documented anywhere.** HYXI's own *Micro Storage RS485 MODBUS* protocol document gives only the serial parameters above — no pin numbers, no terminal labels, no connector type. Don't assume it matches Hybrid's RJ45/PIN5-6 layout. If you're wiring a HALO/HYX-MS3000AC, confirm A/B from the unit's own labeled terminals (or HYXI support) rather than guessing.
+> **HALO's connector isn't in HYXI's own protocol document** — it gives only the serial parameters above, no pin numbers, no terminal labels, no connector type. The PIN7/8 assignment above comes from a [Home Assistant community report](https://community.home-assistant.io/t/hyxipower-integration/926093/28) of information obtained directly from HYXI — a forum relay of a private vendor communication, not a document this project holds or anything independently confirmed against real hardware. Worth trying, but don't treat it as settled; confirm continuity/behavior before trusting it blindly, and don't assume it matches Hybrid's RJ45/PIN5-6 layout either way.
 
 Both families also require a minimum gap between messages before the next one — **Hybrid: >500ms, HALO: >200ms** — which the integration applies automatically once it detects your family, so it's nothing you need to configure, but it's worth knowing if you're troubleshooting timeouts on a slower adapter.
 
