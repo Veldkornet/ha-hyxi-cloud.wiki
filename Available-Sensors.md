@@ -29,4 +29,4 @@ EM Decision, EM Last Action, EM Status, Battery Energy Available, Hours Until Su
 ---
 
 ### 🔧 Controls (switches, numbers, buttons)
-Separate from the read-only sensors above: mode buttons, peak shaving, charge/discharge power targets, SOC protection thresholds, microinverter controls, and Energy Manager parameters are all their own entity domains (`switch`, `number`, `button`), hidden by default until you enable **Device Control & Protection**. See the README's [Device Control](https://github.com/Veldkornet/ha-hyxi-cloud#-device-control) section for the full controlId mapping per device type, and [[Local Energy Manager]] for that feature's specific controls.
+Separate from the read-only sensors above: mode buttons, peak shaving, charge/discharge power targets, SOC protection thresholds, microinverter controls, and Energy Manager parameters are all their own entity domains (`switch`, `number`, `button`), hidden by default until you enable **Device Control & Protection**. See [[Device Control]] for the full controlId mapping per device type, and [[Local Energy Manager]] for that feature's specific controls.

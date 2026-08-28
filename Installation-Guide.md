@@ -1,23 +1,35 @@
 # Installation Guide
 
-There are two ways to install the Hyxi Cloud integration. Using HACS is highly recommended as it handles updates and dependencies automatically.
+There are two ways to install the HYXI integration. HACS is recommended — it handles updates and dependencies automatically.
 
 ## Method 1: HACS (Recommended)
 
-### Step 1: Add Custom Repository
-1. Open **Home Assistant**.
-2. Go to **HACS** > **Integrations**.
-3. Click the **three dots** in the top right corner and select **Custom repositories**.
-4. Paste your repository URL: `https://github.com/Veldkornet/ha-hyxi-cloud`
-5. Select **Integration** as the category and click **Add**.
+HYXI is in the **default HACS store**, so no custom-repository step is needed.
 
-### Step 2: Install
-1. Click **Explore & Download Repositories** in the bottom right.
-2. Search for **HYXI**.
-3. Click **Download**.
-4. **Restart Home Assistant.**
+1. Open **HACS** in Home Assistant and search for **HYXI**.
+2. Click **Download**.
+3. **Restart Home Assistant.**
 
-_Want an upcoming feature before it reaches stable? See [Trying Upcoming Features (Beta Channel)](https://github.com/Veldkornet/ha-hyxi-cloud#trying-upcoming-features-beta-channel) in the README._
+<details>
+<summary>Can't find it in HACS?</summary>
+
+If **HYXI** doesn't appear in search (e.g. an older HACS version), add it as a custom repository first:
+
+1. In HACS, open the **⋮** menu → **Custom repositories**.
+2. Repository `https://github.com/Veldkornet/ha-hyxi-cloud`, category **Integration** → **Add**.
+3. Search for and download **HYXI** as above.
+
+</details>
+
+### Trying upcoming features (beta channel)
+
+New features are sometimes in pre-releases (`vX.Y.Z-beta.N`) before they reach stable:
+
+1. In HACS, open **HYXI** → the **⋮** menu → **Redownload**.
+2. Under **Need a different version?**, pick a `-beta` version.
+3. **Restart Home Assistant.**
+
+Beta releases get the same testing as any other release, but haven't accumulated real-world usage yet — stick to stable if you'd rather wait for that.
 
 ---
 
@@ -66,4 +78,14 @@ It authenticates with Open API credentials instead.
 
 The integration will automatically discover your inverter and all associated sensors. See [[Supported Devices]] for what to expect per device type, and [[Available Sensors]] for the entities it creates.
 
-Optional features (adjustable later under **Configure** on the integration card) include polling interval, device control, real-time push subscriptions, and the Energy Manager — see the README's [Optional Features](https://github.com/Veldkornet/ha-hyxi-cloud#optional-features-options-flow) section for the full list.
+## Optional features
+
+Click **Configure** on the HYXI integration card at any time:
+
+| Option | What it does |
+| :--- | :--- |
+| **Polling Interval** | Data refresh rate, 1–60 minutes (default 5). |
+| **Enable Discovery via Alarms** | Proactively discover child devices that are reporting active alarms (advanced). |
+| **Enable Device Control & Protection** | Reveal the inverter mode buttons, charge/discharge power numbers, battery-protection thresholds, and micro-inverter controls. Off by default to avoid conflicts with an external controller or grid schedule. See [[Device Control]]. |
+| **Enable Real-Time Telemetry & Alarm Push** | Register a webhook and subscribe to HYXI Cloud push notifications for instant updates. See [[Real-Time Push]]. |
+| **Enable Energy Manager Standalone (Beta)** | The automated battery-management engine. Only visible once Device Control & Protection is on. See [[Local Energy Manager]]. |

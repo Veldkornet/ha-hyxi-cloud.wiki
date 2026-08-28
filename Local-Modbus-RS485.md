@@ -68,6 +68,5 @@ If you're using an RS485-to-Ethernet gateway rather than a USB adapter, its seri
 
 ## More detail
 
-* [README: Local Modbus (RS485)](https://github.com/Veldkornet/ha-hyxi-cloud#-local-modbus-rs485--in-development) — the canonical description of this feature.
-* [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) — full per-register source, wiring, and pinout detail.
+* [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) — per-register provenance: which document each value came from, confirmed vs. inferred, wiring/pinout detail, and known caveats.
 * [[Available Sensors]] and [[Local Energy Manager]] for what you get once it's connected.

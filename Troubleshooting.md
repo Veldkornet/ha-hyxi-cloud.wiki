@@ -1,5 +1,15 @@
 # 🛠️ Troubleshooting
 
+## Diagnostic sensors
+
+The integration ships a small set of sensors specifically for telling *local hardware problems* apart from *cloud problems*:
+
+| Sensor | What it tells you |
+| :--- | :--- |
+| **Cloud Status** *(binary)* | Whether Home Assistant can reach HYXI Cloud. Carries **Connection Quality** and **Data Freshness** as attributes. |
+| **Device Alarm** *(binary)* | `On` when the hardware itself is reporting active alarms. |
+| **Data Collected Time** / **Last Cloud Sync** / **Integration Last Updated** | The three "hops" the data travels — inverter → cloud → Home Assistant. Compare them to locate a delay. See [Understanding Data Timestamps](#-understanding-data-timestamps) below. |
+
 ## "Invalid Credentials" (AK/SK)
 **Important:** This integration does NOT use your mobile app email and password. It requires **Open API Credentials** (Access Key and Secret Key). 
 1. Log in to the [HYXiPOWER Developer Platform](https://open.hyxicloud.com).
