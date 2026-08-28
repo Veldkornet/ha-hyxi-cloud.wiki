@@ -24,12 +24,22 @@ Every register's provenance — which vendor document it came from, what's confi
 
 | Family | Connector | Pins | Serial settings |
 | :--- | :--- | :--- | :--- |
-| **Hybrid Inverter** | Inverter's COM port (RJ45) | PIN5 = RS485 A, PIN6 = RS485 B | 115200bps, no parity, 8 data bits, 1 stop bit |
-| **Micro ESS (HALO)** | Not specified by HYXI's protocol document | *Reported:* PIN7 = RS485 A, PIN8 = RS485 B *(unverified — see below)* | 115200bps, no parity, 8 data bits, 1 stop bit |
-
-> **HALO's connector isn't in HYXI's own protocol document** — it gives only the serial parameters above, no pin numbers, no terminal labels, no connector type. The PIN7/8 assignment above comes from [issue #662](https://github.com/Veldkornet/ha-hyxi-cloud/issues/662#issue-5218550482) and a [matching Home Assistant community post](https://community.home-assistant.io/t/hyxipower-integration/926093/28) — both from the same contributor who supplied the HALO protocol document itself, stating HYXI confirmed the pin assignment to them directly. That's a more trustworthy channel than a random third party, but it's still a relayed claim, not text in the document, and it hasn't been checked against real hardware. Worth trying, but don't treat it as settled; confirm continuity/behavior before trusting it blindly, and don't assume it matches Hybrid's RJ45/PIN5-6 layout either way.
+| **Hybrid Inverter** | Inverter's COM port (RJ45) | PIN5 = RS485 A (white/blue), PIN6 = RS485 B (green); other pins unused | 115200bps, no parity, 8 data bits, 1 stop bit |
+| **Micro ESS (HALO)** | RJ45 in a circular weatherproof housing (not in HYXI's protocol document) | *Reported:* PIN7 = RS485 A (white/brown), PIN8 = RS485 B (brown); other pins unused *(corroborated twice, not hardware-verified — see below)* | 115200bps, no parity, 8 data bits, 1 stop bit |
 
 Both families also require a minimum gap between messages before the next one — **Hybrid: >500ms, HALO: >200ms** — which the integration applies automatically once it detects your family, so it's nothing you need to configure, but it's worth knowing if you're troubleshooting timeouts on a slower adapter.
+
+### Hybrid Inverter
+
+![Hybrid inverter RS485 pinout: RJ45 COM port in T568B order, pin 5 (white/blue) = RS485 A, pin 6 (green) = RS485 B](hybrid-rs485-pinout.svg)
+
+From HYXI's *RS485_MODBUS RTU Hybrid Inverter Protocol* V4.1. Note that pins 5 and 6 are **not** a single twisted pair in a T568B cable (the blue pair is 4/5, the green pair is 3/6), so for anything beyond a short run, land one dedicated twisted pair on pins 5 and 6 rather than using a straight patch cable as-is.
+
+### Micro ESS (HALO)
+
+![HALO RS485 pinout: RJ45 in T568B order, pin 7 (white/brown) = RS485 A, pin 8 (brown) = RS485 B, pins 1–6 unused](halo-rs485-pinout.svg)
+
+> **HALO's pinout isn't in HYXI's own protocol document** — that gives only the serial parameters above, no pin numbers, no connector type. The PIN7/8 assignment comes from [issue #662](https://github.com/Veldkornet/ha-hyxi-cloud/issues/662) and a [matching Home Assistant community post](https://community.home-assistant.io/t/hyxipower-integration/926093/28), from the contributor who supplied the HALO protocol document itself, relaying HYXI's answers. HYXI has given it twice: first as "PIN7 = A, PIN8 = B … white-brown and brown", then — on a re-confirmation request — as "from right to left, first pin 485B then 485A, other pins idle", which is the same pair counted from the other end. So **A on the white-brown wire, B on the brown wire, nothing else connected**; the port is a normal RJ45 inside a circular weatherproof shell, so the T568B colours apply. It's still a relayed account of private messages with no HALO yet tested on a bus, so confirm it on your own unit and don't assume it matches Hybrid's PIN5/6 layout. Getting A/B backwards won't damage anything — if the bus doesn't enumerate, swap them.
 
 ## Setup
 
