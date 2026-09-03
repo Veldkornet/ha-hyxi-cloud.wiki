@@ -18,10 +18,10 @@ At setup the integration reads one **signature register** per family and looks a
 
 | Family | Register | Expected |
 | :--- | :--- | :--- |
+| Micro ESS (HALO) | input `4100` | a power on/off state (`0` or `1`) |
 | Hybrid Inverter | input `0` | a communication‑protocol version (a positive number) |
-| Micro ESS (HALO) | input `4980` | a BMS state‑of‑charge (raw `0`–`1000`) |
 
-Hybrid is checked first, so a device that answers **both** is called a hybrid. The two documents' address ranges don't overlap (hybrid tops out at 3121, HALO starts at 4000), so normally only one answers.
+HALO is checked first. The two documents' address ranges don't overlap (hybrid tops out at 3121, HALO starts at 4000), so normally only one answers — and a HALO whose battery/BMS is offline still answers `input 4100`, which is why detection keys off that rather than a BMS register.
 
 > **Detection only runs when the Modbus device is *added* or *reconfigured*** — never on an integration update or a Home Assistant restart. If you set the device up on an older version and then upgraded, the family stored back then is still in use. **Remove and re‑add the Modbus device** (or use its **Reconfigure** option) to re‑run detection on the current version.
 
@@ -50,22 +50,24 @@ The verdict block is the part that matters:
 ```
 VERDICT (framer 'socket'):
 
-  hybrid  signature  input 0     [communication protocol version]: value 1 (0x0001)
-  halo    signature  input 4980  [BMS state-of-charge]: exception -- IllegalDataAddress
+  halo    signature  input 4100  [power on/off state]: value 1 (0x0001)
+  hybrid  signature  input 0     [communication protocol version]: exception -- IllegalDataAddress
 
-  -> the integration would detect this device as: HYBRID
-     because input register 0 answered with 1, a plausible communication protocol version
+  -> the integration would detect this device as: HALO
+     because input register 4100 answered with 1, a plausible power on/off state
 ```
 
 | What you see | What it means | What to do |
 | :--- | :--- | :--- |
 | Verdict matches your device, but HA still shows the wrong type | Stored family is stale — detection ran on an older version | Remove & re‑add the Modbus device, or Reconfigure it |
-| **HALO**, and you have a HALO | Detection is fine; if sensors are still `0`, re‑add the device so the stored family updates | Remove & re‑add |
-| **HYBRID**, and you have a HALO, and `input 0` shows a real `value` (not an exception, not `0`) | This HALO firmware answers the hybrid‑only register, so the signatures can't tell it apart | Post the report on [issue #611](https://github.com/Veldkornet/ha-hyxi-cloud/issues/611) — this needs a code change |
-| `input 4980` shows `malformed register data` / `raw bytes: … 01 04 00` | The device returned an empty function‑04 frame for a register it doesn't have (some do this instead of an exception) — harmless, informational | Nothing; include it in the report |
+| **HALO** and you have a HALO, or **HYBRID** and you have a hybrid | Detection is correct; if sensors are still `0`, re‑add the device so the stored family updates | Remove & re‑add |
+| `input 4100` shows `malformed` / `raw bytes: … 01 04 00` and the verdict is **HYBRID** | A hybrid answers the HALO signature with an empty frame — expected, and the verdict is right | Nothing |
+| **HYBRID** but you have a HALO, and `input 4100` shows an exception or `no reply` | This HALO isn't answering `input 4100` — unusual | Post the whole report on the issue |
 | **UNIDENTIFIED** — reachable but neither signature plausible | Something is on the bus but it isn't a HALO or a hybrid at this address | Check the slave / unit id (`--unit`) |
 | **could not open a TCP connection** | Wrong IP or port, or the gateway is down / firewalled | Use the gateway's IP and port, not the inverter's |
 | **could not talk to a Modbus device on either framing** | TCP is fine, the RS485 side is not | See below |
+
+Older releases checked the hybrid register first and keyed the HALO check off the BMS state‑of‑charge (`input 4980`). A HALO with an offline battery answered nothing there but did answer `input 0`, so it came up as a Hybrid Inverter with every sensor at `0`. If that's you, update and re‑add the device.
 
 ## "Nothing answered on the bus"
 
