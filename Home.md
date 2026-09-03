@@ -13,5 +13,6 @@ The [repository README](https://github.com/Veldkornet/ha-hyxi-cloud#readme) is t
 * [[Local Energy Manager]] — the automated battery engine (Beta)
 * [[Real-Time Push]] — webhook push subscriptions
 * [[Local Modbus RS485]] — the wired RS485 transport
+* [[Local Modbus Troubleshooting]] — wrong device type, sensors stuck at zero, no bus
 * [[Energy Dashboard Setup]] — wiring it into HA's Energy Dashboard
 * [[Troubleshooting]] — credentials, stale data, diagnostics

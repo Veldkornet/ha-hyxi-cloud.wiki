@@ -66,6 +66,10 @@ If you're using an RS485-to-Ethernet gateway rather than a USB adapter, its seri
 
 * **HALO control works differently locally than in the cloud.** Over the cloud API, HALO's Power On/Off control is implemented but disabled because HYXI's API rejects it for third-party apps (see [[Supported Devices]]). Over local Modbus, that cloud-specific restriction doesn't apply — HALO gets the same mode buttons (Idle/Charge/Discharge/Self-Consume) and charge/discharge power numbers a three-phase cloud device gets, driven by the register map's VPP dispatch block.
 
+## Something's wrong
+
+* **Wrong device type, sensors stuck at zero, or the bus won't come up** — [[Local Modbus Troubleshooting]] has a read-only diagnostic script and a checklist.
+
 ## More detail
 
 * [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) — per-register provenance: which document each value came from, confirmed vs. inferred, wiring/pinout detail, and known caveats.

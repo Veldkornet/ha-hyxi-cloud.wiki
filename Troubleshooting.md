@@ -22,7 +22,8 @@ The HYXi Cloud API typically updates every 5–10 minutes. If the app shows new 
 ## Local Modbus (RS485) issues
 _Only relevant if you set up the **Local Modbus** transport instead of the cloud — see [[Local Modbus RS485]]._
 
-* **Setup can't detect my inverter family.** Double-check wiring and serial settings (115200bps, no parity, 8 data bits, 1 stop bit) and, for a TCP gateway, that it's actually forwarding raw RTU frames or speaking Modbus-TCP — not filtering or repackaging them. `docs/modbus-provenance.md` in the repo has per-model pinouts.
+* **Wrong device type, or sensors stuck at zero.** The family (HALO vs Hybrid) was mis-detected, so the wrong register map is in use. [[Local Modbus Troubleshooting]] walks through a read-only script that shows what the device returns at the detection registers and why the guess went the way it did.
+* **Setup can't detect my inverter family.** Double-check wiring and serial settings (115200bps, no parity, 8 data bits, 1 stop bit) and, for a TCP gateway, that it's actually forwarding raw RTU frames or speaking Modbus-TCP — not filtering or repackaging them. `docs/modbus-provenance.md` in the repo has per-model pinouts. [[Local Modbus Troubleshooting]] has the full checklist.
 * **Connection Type sensor says the wrong transport, or is missing.** It reflects how that config entry was set up; if you need to switch a Cloud entry to Modbus (or vice versa) it currently needs to be removed and re-added rather than reconfigured in place.
 
 ## Real-Time Push Subscription lockouts
