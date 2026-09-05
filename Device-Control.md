@@ -1,6 +1,6 @@
 # 🔧 Device Control
 
-The integration can write control commands to compatible inverters — operating-mode buttons, charge/discharge power targets, peak shaving, battery-protection thresholds, and micro-inverter controls — over the HYXI Cloud API. The automated [[Local Energy Manager]] is built on top of these controls.
+The integration can write control commands to compatible inverters — operating-mode buttons, charge/discharge power targets, peak shaving, battery-protection thresholds, and micro-inverter controls — over the HYXI Cloud API or a [[Local Modbus RS485]] connection. The automated [[Local Energy Manager]] and the `hyxi_cloud.set_battery_mode` action are built on top of these controls.
 
 > **Controls are opt-in.** To stop Home Assistant fighting an external device manager or a grid-curtailment schedule, every control entity (mode buttons, power numbers, switches) is hidden until you turn it on:
 >
@@ -44,11 +44,52 @@ Determined in priority order:
 >
 > **Power On/Off (controlId 1011):** implemented in code but **currently disabled**. It's the one Energy Storage Control instruction with no PV dependency, so it's architecturally applicable to AC-coupled units — but community testing against a live HYX-MS3000AC found HYXI's API rejects the write with `B003026` ("The current application does not have permission to call this API"), and the HYXI developer portal has no way to request that access (it only issues an AccessKey/SecretKey pair). This is a platform-side restriction. The switch entity is fully built and tested but gated off by `MICRO_ESS_CONTROL_SUPPORTED = False`; it will be re-enabled if HYXI grants control-API access for this device type.
 
-Over **[[Local Modbus RS485]]**, that cloud restriction doesn't apply — HALO gets the same Idle/Charge/Discharge/Self-Consume buttons and charge/discharge power numbers a three-phase cloud device gets, driven by the register map's VPP dispatch block.
+Over **[[Local Modbus RS485]]**, that cloud restriction doesn't apply — see the next section.
+
+## Local Modbus (RS485)
+
+The cloud phase-type rules above don't apply to a [[Local Modbus RS485]] entry — the register maps expose one control surface for **both** families, regardless of phase count. With **Device Control & Protection** enabled you get:
+
+| Control | HALO | Hybrid | Register |
+| :--- | :--- | :--- | :--- |
+| Operating Mode buttons — Idle / Charge / Discharge / Self-Consume | ✅ | ✅ | VPP block 4146–4152 (HALO) · scheduling block 3000–3015 (Hybrid) |
+| Target Charge / Discharge Power (number) | ✅ | ✅ | — |
+| **Battery Dispatch Control** (switch) | ✅ | ✅ | `vpp_enable` 4146 (HALO) · `scheduling_enabled` 3000 (Hybrid) |
+| Power On / Off / Restart buttons | — | ✅ | `power_command` 3002 |
+| Anti-Starvation Protection (switch), SOC / feed-in setpoints (numbers) | ✅ | ✅ | settings block |
+| Refresh Settings button | ✅ | ✅ | — (forces an immediate re-read of the settings block) |
+
+> **Battery Dispatch Control** is the "is the integration driving the battery at all" toggle. Every Idle / Charge / Discharge command turns it **on**; switching it **off** hands the battery back to the inverter's own configured work mode. It's also released automatically when the entry stops managing the device — you disable Device Control, delete the entry, or it reloads — but **not** on a Home Assistant shutdown/restart, so the battery keeps doing whatever it was last told across a reboot.
+>
+> On the Hybrid there's no "self-consume" setpoint in the scheduling block (and the operating-mode register is read-only), so the **Self-Consume** button there also clears `scheduling_enabled` — it lands in the same state as turning the switch off, because that's the only way to reach the inverter's native self-use behaviour. On the HALO, Self-Consume is VPP mode 3 and dispatch stays on.
+
+Peak shaving and frequency control stay cloud-only — neither register map has a confirmed local equivalent.
 
 ## Battery protection
 
 Enabling **Device Control & Protection** also exposes the SOC minimum/maximum protection number entities. These are always respected by the [[Local Energy Manager]] — it manages *within* those limits, never past them.
+
+## The `hyxi_cloud.set_battery_mode` action
+
+For scripts and automations, the `hyxi_cloud.set_battery_mode` action sends one operating-mode command to a targeted inverter in a single call:
+
+```yaml
+action: hyxi_cloud.set_battery_mode
+target:
+  device_id: <your inverter>
+data:
+  mode: charge        # idle | charge | discharge | self_consume
+  power: 2500         # W — charge/discharge only; omit to use the Charge/Discharge Power number
+  # force: true       # send even while the Energy Manager is running (see below)
+```
+
+* Needs **Device Control & Protection** enabled for that entry.
+* Refused while the **Energy Manager** is actively managing the targeted inverter — the engine would just override it on its next tick — unless you pass `force: true`.
+* Honours the same SOC-min/SOC-max protection as the mode buttons.
+* `power` falls back to the inverter's **Charge/Discharge Power** number entity, then 100 W, when omitted.
+* Works on any control-capable device, cloud or Modbus (three-phase / all-in-one, and a HALO over Modbus).
+
+The mode buttons are the same operation for a single inverter; the action adds the target picker, the one-call power, and the Energy-Manager guard.
 
 ## See also
 

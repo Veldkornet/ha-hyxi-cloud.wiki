@@ -16,7 +16,7 @@ As an alternative to the HYXI Cloud API, the integration can talk directly to **
 | **Hybrid Inverter** | HYX-H(5\~12)K-HT *(incl. H10K-HT)*, HYX-H(15\~25)K-HT, HYX-H(6\~15)K-HTA, HYX-H(6\~15)K-HTAC | HYXIPower *RS485_MODBUS RTU Hybrid Inverter Protocol*, V4.1 |
 | **Micro ESS (HALO)** | HYX-MS3000AC | HYXIPower *Micro Storage RS485 MODBUS* protocol, V1.0 |
 
-Both maps cover live telemetry (grid/off-grid power, PV strings, battery/BMS detail, energy counters), charge/discharge control at the client level, and a first slice of hardware settings (feed-in power limit, VPP minimum SOC on HALO, or max charge/discharge current on Hybrid) exposed as number entities and power on/off/restart buttons on Hybrid.
+Both maps cover live telemetry (grid/off-grid power, PV strings, battery/BMS detail, energy counters) and — once you enable **Device Control & Protection** — the mode buttons (Idle / Charge / Discharge / Self-Consume), Charge/Discharge Power numbers, the **Battery Dispatch Control** switch, and a slice of hardware settings (feed-in power limit, SOC setpoints, anti-starvation, plus power on/off/restart buttons on Hybrid) as number and switch entities. The settings block is re-read hourly, and a **Refresh Settings** button forces an immediate re-read after you change something from the HYXI app or another Modbus master. See [[Device Control]] for the full per-family control list, and [[Local Energy Manager]] — which runs over Modbus too, including on a HALO.
 
 Every register's provenance — which vendor document it came from, what's confirmed against real hardware vs. inferred, and known caveats — is tracked in [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) in the repo. That file is the source of truth if a value looks wrong; this page is just the setup guide.
 
@@ -64,7 +64,9 @@ If you're using an RS485-to-Ethernet gateway rather than a USB adapter, its seri
 
 ## Known caveats
 
-* **HALO control works differently locally than in the cloud.** Over the cloud API, HALO's Power On/Off control is implemented but disabled because HYXI's API rejects it for third-party apps (see [[Supported Devices]]). Over local Modbus, that cloud-specific restriction doesn't apply — HALO gets the same mode buttons (Idle/Charge/Discharge/Self-Consume) and charge/discharge power numbers a three-phase cloud device gets, driven by the register map's VPP dispatch block.
+* **HALO control works differently locally than in the cloud.** Over the cloud API, HALO's Power On/Off control is implemented but disabled because HYXI's API rejects it for third-party apps (see [[Supported Devices]]). Over local Modbus, that cloud-specific restriction doesn't apply — HALO gets the same mode buttons (Idle/Charge/Discharge/Self-Consume) and charge/discharge power numbers a three-phase cloud device gets, driven by the register map's VPP dispatch block, plus the [[Local Energy Manager]].
+* **Battery Dispatch Control releases the battery — except on a restart.** Turning the switch off, disabling Device Control, or deleting the entry hands the battery back to the inverter's own work mode. A Home Assistant **shutdown or restart does not** — whatever mode was last set stays active until HA comes back and takes over again.
+* **Some writes are still being validated against hardware.** Reads are reliable on both families; the control writes are documented but not all confirmed on a live unit. [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) tracks what's confirmed vs. inferred, including whether clearing dispatch cleanly resumes the configured work mode on a real HALO.
 
 ## Something's wrong
 

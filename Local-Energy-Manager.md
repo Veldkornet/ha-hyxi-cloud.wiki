@@ -6,6 +6,8 @@ This is the **Standalone** engine: it decides locally from real-time sensor data
 
 > **It builds on top of Battery Protection, not instead of it.** The SOC minimum/maximum limits are read from the existing [protection number entities](Device-Control#battery-protection) and are always respected.
 
+> **Works on a local-Modbus HALO too.** The engine drives the battery through the same Idle/Charge/Discharge/Self-Consume surface as the mode buttons, so any control-capable device can run it — a three-phase or all-in-one inverter on the cloud, or a **HALO (HYX-MS3000AC) over [[Local Modbus RS485]]**. On a HALO, two things differ: it reports no battery capacity, so **tick _Override Battery Capacity_ and set the value** (see [Battery capacity](#battery-capacity)); and it has no PV input, so the solar-driven priorities (Solar Optimization, and the forecast-based night preservation) stay idle — the engine still does emergency-SOC, night self-consume, and high-load assist. Export Limiting is single-phase-inverter only and never appears for a HALO.
+
 ## Prerequisites
 
 * **Enable Device Control & Protection** turned on first (integration **Configure** menu — see [[Device Control]]).
@@ -46,6 +48,8 @@ The engine needs your battery's total capacity (Wh) for SOC calculations, night-
 3. **Fallback** — 2000 Wh if neither is available.
 
 > If your inverter reports `batCap` correctly (visible as the "Battery Capacity" sensor on the inverter device), you don't need to configure anything. The override is for when the API value is missing, wrong, or you've modified your battery.
+>
+> **A HALO over local Modbus reports no capacity at all**, so without the override the engine falls straight through to the 2000 Wh fallback — which is almost certainly too small and will make its SOC and night-reserve maths wrong. Set the override.
 
 ## Decision priorities
 
@@ -203,6 +207,10 @@ The engine fires `hyxi_em_mode_changed` on every mode change — usable in autom
 | `previous_mode` | Mode before the change |
 | `decision` | Decision label that triggered the change |
 | `dry_run` | `true` if in dry-run mode (field absent otherwise) |
+
+### Manual override — `hyxi_cloud.set_battery_mode`
+
+While the engine is running it **owns** its inverter — the [`hyxi_cloud.set_battery_mode`](Device-Control#the-hyxi_cloudset_battery_mode-action) action refuses to send a mode to it unless you pass `force: true`, because the next decision tick would just undo an un-forced command anyway. To hand control back to your own automation, turn the **Energy Manager** switch off (or pass `force: true` for a one-off nudge and accept that the engine will override it shortly).
 
 ## Troubleshooting
 

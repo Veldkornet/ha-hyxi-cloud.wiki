@@ -36,7 +36,7 @@ A separate, smaller set of models is supported over a direct wired RS485 connect
 | **Hybrid Inverter** | HYX-H(5\~12)K-HT *(incl. H10K-HT)*, HYX-H(15\~25)K-HT, HYX-H(6\~15)K-HTA, HYX-H(6\~15)K-HTAC | HYXIPower *RS485_MODBUS RTU Hybrid Inverter Protocol*, V4.1 |
 | **Micro ESS (HALO)** | HYX-MS3000AC | HYXIPower *Micro Storage RS485 MODBUS* protocol, V1.0 |
 
-Reads work reliably for both. Full per-register provenance lives in [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md).
+Reads work reliably for both. With **Device Control & Protection** enabled, both families also get the mode buttons, Charge/Discharge Power numbers, the Battery Dispatch Control switch, and the [[Local Energy Manager]] — the HALO included, since the cloud-API permission restriction above doesn't apply on a wired connection. Control writes are documented but not all hardware-confirmed; full per-register provenance lives in [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md).
 
 ---
 
