@@ -6,22 +6,24 @@ This is **cloud-only** and **opt-in**.
 
 ## Enabling it
 
-1. **Settings → Devices & Services → HYXI → Configure**.
-2. Toggle **Enable Real-Time Telemetry & Alarm Push**.
-3. Optionally set:
-   * **Real-Time Push Rate (s)** — telemetry push rate, default `10`.
-   * **Real-Time Push Custom Callback URL** — by default the integration uses the public external URL registered with Home Assistant. If that URL isn't reachable by HYXI Cloud (CGNAT, a custom Nginx proxy, an ngrok / Cloudflare tunnel, …), set a reachable base URL here. **The webhook path must be appended manually.**
-4. Save. The integration registers a webhook callback endpoint on your Home Assistant instance and subscribes to HYXI Cloud.
+Push needs HYXI's cloud to reach Home Assistant over **HTTPS**: through Home Assistant Cloud, an external HTTPS URL set in Home Assistant, or a custom HTTPS URL you enter. It's only offered when one of those is available.
+
+* **When adding a cloud entry**, tick **Enable Real-Time Webhook Push** on the setup screen (off by default). A second screen then asks for an optional custom callback URL.
+* **For an existing entry**, go to **Settings → Devices & Services → HYXI → Configure** and toggle **Enable Real-Time Webhook Push**. You can also set:
+  * **Push Update Frequency (seconds)** — telemetry push rate, default `10`.
+  * **Custom Callback URL** — by default the integration uses Home Assistant Cloud or the external URL registered with Home Assistant. If HYXI can't reach that (CGNAT, a custom reverse proxy, an ngrok / Cloudflare tunnel, …), enter a reachable **HTTPS base URL** here; the integration appends the webhook path itself.
+
+The integration then registers its webhooks on Home Assistant and subscribes with HYXI. The webhook IDs are random, so the callback URLs can't be guessed.
 
 ## Diagnostics
 
-Each inverter device gets a **Subscription Status** sensor:
+Each cloud entry gets a **Real-Time Subscription Status** sensor:
 
 * **State** — `active`, `inactive`, or `error`, depending on subscription health.
-* **Attributes** — callback URL, subscriber codes, push rate, last error, and the timestamp of the last received push frame.
-* **`known_subscription_codes`** — every subscription code this install has ever registered. This list is **persistent** and survives integration reinstalls (needed for lockout recovery, below).
+* **`data_push`** and **`alarm_push`** — for the real-time and alarm subscriptions: status, subscription code, callback URL, push rate, last error, and when the last push arrived.
+* **`subscriptions`** — **every** push subscription HYXI holds for your API keys: code, type, callback URL, creation time and devices. Leftovers from earlier setups show up here too, and can be cancelled with `hyxi_cloud.cancel_subscription`.
 
-A stateless **Renew Subscription** button unregisters and re-registers the webhook if it gets stuck.
+A **Renew Subscription** button cancels and re-creates both subscriptions if push gets stuck.
 
 ## Coexistence with polling
 
@@ -31,9 +33,9 @@ You don't need to change or disable the normal polling interval when push is on:
 * **Poll as heartbeat** — the background poll (default 5 min) still runs, to fetch metrics only available via pull queries (e.g. grid power) and as a fallback.
 * **Automatic fallback** — if push frames stop arriving (network disruption, proxy failure, cloud outage), REST polling just carries on.
 
-## Subscription lockouts (`B004002`)
+## Leftover subscriptions (`B004002`)
 
-If registration fails with `B004002` ("device serial number has been subscribed to repeatedly"), an orphaned subscription is still registered on HYXI's server. Recovery steps are in [Troubleshooting → Real-Time Push subscription lockouts](Troubleshooting#real-time-push-subscription-lockouts).
+HYXI refuses a new subscription for a device that already has one ("device serial number has been subscribed to repeatedly", `B004002`). Before subscribing, the integration cancels any real-time or alarm subscription HYXI holds for the same devices, so leftovers from earlier setups no longer block push. This only reaches subscriptions made with the same API keys; for others, see [Troubleshooting → Real-Time Push subscription lockouts](Troubleshooting#real-time-push-subscription-lockouts).
 
 ## See also
 

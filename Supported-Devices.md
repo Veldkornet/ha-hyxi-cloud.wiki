@@ -44,9 +44,9 @@ Reads work reliably for both. With **Device Control & Protection** enabled, both
 
 To support other devices, we need to know what data each device provides. Built-in DEBUG logging displays this, even for devices that haven't been tested yet.
 
-Sample log snippet:
+Sample log snippet (serial numbers and other identifiers are masked automatically):
 ```
-2026-02-25 19:33:38.239 DEBUG (MainThread) [custom_components.hyxi_cloud.api] HYXi Raw Metrics for YYYYYYYYYYYYYY (HYBRID_INVERTER): {'batSn': 'XXXXXXXXXXXXXX', 'totalE': '2632.9', 'pv2i': '0.0', 'tinv': '28', 'deviceSn': 'YYYYYYYYYYYYYY', 'batV': '528.8', 'pbat': '600.0', 'pv1p': '0.0', 'ph1Loadp': '314.0', 'pv1v': '119.1', 'collectTime': '1772044350', 'acE': '6.4', 'f': '50.01', 'pv1i': '0.0', 'gridP': '0.0', 'batDisCharge': '5.6', 'parentSn': 'ZZZZZZZZZZZZZZ', 'acP': '676.0', 'ph2Loadp': '368.0', 'batSoh': '98', 'pv2p': '0.0', 'batSoc': '95', 'batP': '740.0', 'ppv': '0.0', 'ph3Loadp': '0.0', 'batI': '1.4', 'batCharge': '10.7', 'deviceState': '1', 'vbus': '743.2', 'pv2v': '119.4'}
+2026-10-15 19:33:38.239 DEBUG (MainThread) [custom_components.hyxi_cloud.sensor] HYXI Processing Device 3f1a9c2e (Normalized Type: hybrid_inverter). Metrics: {'batSn': '8b04d7e1', 'totalE': '2632.9', 'pv2i': '0.0', 'tinv': '28', 'deviceSn': '3f1a9c2e', 'batV': '528.8', 'pbat': '600.0', 'pv1p': '0.0', 'ph1Loadp': '314.0', 'pv1v': '119.1', 'collectTime': '1772044350', 'acE': '6.4', 'f': '50.01', 'pv1i': '0.0', 'gridP': '0.0', 'batDisCharge': '5.6', 'parentSn': 'c27e5a90', 'acP': '676.0', 'ph2Loadp': '368.0', 'batSoh': '98', 'pv2p': '0.0', 'batSoc': '95', 'batP': '740.0', 'ppv': '0.0', 'ph3Loadp': '0.0', 'batI': '1.4', 'batCharge': '10.7', 'deviceState': '1', 'vbus': '743.2', 'pv2v': '119.4'}
 ```
 
 ### 🪲 Enabling DEBUG Logging

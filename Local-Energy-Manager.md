@@ -6,10 +6,11 @@ This is the **Standalone** engine: it decides locally from real-time sensor data
 
 > **It builds on top of Battery Protection, not instead of it.** The SOC minimum/maximum limits are read from the existing [protection number entities](Device-Control#battery-protection) and are always respected.
 
-> **Works on a local-Modbus HALO too.** The engine drives the battery through the same Idle/Charge/Discharge/Self-Consume surface as the mode buttons, so any control-capable device can run it — a three-phase or all-in-one inverter on the cloud, or a **HALO (HYX-MS3000AC) over [[Local Modbus RS485]]**. On a HALO, two things differ: it reports no battery capacity, so **tick _Override Battery Capacity_ and set the value** (see [Battery capacity](#battery-capacity)); and it has no PV input, so the solar-driven priorities (Solar Optimization, and the forecast-based night preservation) stay idle — the engine still does emergency-SOC, night self-consume, and high-load assist. Export Limiting is single-phase-inverter only and never appears for a HALO.
+> **Runs on a [[Local Modbus RS485]] entry.** The engine drives the battery through the same Idle/Charge/Discharge/Self-Consume surface as the mode buttons, so it needs a connection that can send battery commands: a Hybrid inverter or a **HALO (HYX-MS3000AC)** over local Modbus. HYXI's cloud doesn't forward battery commands sent with owners' API keys, so a cloud entry doesn't offer the Energy Manager (see [[Device Control]]). On a HALO, two things differ: it reports no battery capacity, so **tick _Override Battery Capacity_ and set the value** (see [Battery capacity](#battery-capacity)); and it has no PV input, so the solar-driven priorities (Solar Optimization, and the forecast-based night preservation) stay idle — the engine still does emergency-SOC, night self-consume, and high-load assist. Export Limiting is single-phase-inverter only and never appears for a HALO.
 
 ## Prerequisites
 
+* A **[[Local Modbus RS485]]** entry for the inverter.
 * **Enable Device Control & Protection** turned on first (integration **Configure** menu — see [[Device Control]]).
 * A **P1 smart meter** entity (a grid power sensor) already set up in Home Assistant.
 
@@ -183,7 +184,7 @@ Set once in **Configure**, not entities:
 | :--- | :--- |
 | EM Decision | Active decision label, e.g. `solar_charge`, `night_self_consume` |
 | EM Last Action | Last mode command sent, e.g. `charge @ 2500W` (or `[dry-run] charge @ 2500W`) |
-| EM Status | `running`, `stopped`, `disabled`, `cooldown`, `dry_run`, or `error` |
+| EM Status | `running`, `stopped`, `disabled`, `stale`, `cooldown`, `dry_run`, or `error` |
 | Battery Energy Available | Usable energy above the SOC minimum (Wh) |
 | Hours Until Sunrise / Sunset | Calculated from `sun.sun` |
 | P1 Average Power | Rolling average of P1 meter readings (W) |
@@ -214,4 +215,4 @@ While the engine is running it **owns** its inverter — the [`hyxi_cloud.set_ba
 
 ## Troubleshooting
 
-Check the **EM Status** sensor first — it tells you why nothing's happening before you dig further. The status table is in [Troubleshooting → Energy Manager](Troubleshooting#energy-manager-not-doing-what-i-expect).
+Check the **EM Status** sensor first — it tells you why nothing's happening before you dig further. If the inverter's data is older than four poll intervals (at least two minutes), the engine pauses with status `stale` and a repair issue explains why; both clear themselves once fresh data arrives. The status table is in [Troubleshooting → Energy Manager](Troubleshooting#energy-manager-not-doing-what-i-expect).

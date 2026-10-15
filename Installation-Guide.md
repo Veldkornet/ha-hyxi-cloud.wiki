@@ -65,6 +65,8 @@ It authenticates with Open API credentials instead.
 1. Log in to the [HYXIPower Developer Platform](https://open.hyxicloud.com/#/quickStart) using the **same email address** your devices are registered to in the HYXi app.
 2. Create an **Application** to generate an **Access Key (AK)** and **Secret Key (SK)**.
 
+These are **User Authorization** keys, which is what the integration needs. Keys with VPP or Plant Authorization are refused at setup with a message saying so (see [[Troubleshooting]]).
+
 ### Adding the integration
 
 1. Go to **Settings** > **Devices & Services**.
@@ -74,6 +76,7 @@ It authenticates with Open API credentials instead.
    * **Access Key**
    * **Secret Key**
    * **Region** — Europe, North America, or China, matching where your HYXi account is registered.
+   * **Enable Real-Time Webhook Push** — optional, off by default; see [[Real-Time Push]]. If on, the next screen asks for an optional custom callback URL.
 5. Click **Submit**.
 
 The integration will automatically discover your inverter and all associated sensors. See [[Supported Devices]] for what to expect per device type, and [[Available Sensors]] for the entities it creates.
@@ -86,6 +89,6 @@ Click **Configure** on the HYXI integration card at any time:
 | :--- | :--- |
 | **Polling Interval** | Data refresh rate, 1–60 minutes (default 5). |
 | **Enable Discovery via Alarms** | Proactively discover child devices that are reporting active alarms (advanced). |
-| **Enable Device Control & Protection** | Reveal the inverter mode buttons, charge/discharge power numbers, battery-protection thresholds, and micro-inverter controls. Off by default to avoid conflicts with an external controller or grid schedule. See [[Device Control]]. |
-| **Enable Real-Time Telemetry & Alarm Push** | Register a webhook and subscribe to HYXI Cloud push notifications for instant updates. See [[Real-Time Push]]. |
-| **Enable Energy Manager Standalone (Beta)** | The automated battery-management engine. Only visible once Device Control & Protection is on. See [[Local Energy Manager]]. |
+| **Enable Device Control & Protection** | Reveal the control entities. On a cloud entry that's the micro-inverter controls only; battery controls (mode buttons, power numbers, battery-protection thresholds) need a [[Local Modbus RS485]] entry. Off by default to avoid conflicts with an external controller or grid schedule. See [[Device Control]]. |
+| **Enable Real-Time Webhook Push** | Register webhooks and subscribe to HYXI Cloud push notifications for instant updates (cloud entries). See [[Real-Time Push]]. |
+| **Enable Energy Manager Standalone (Beta)** | The automated battery-management engine, on a Local Modbus entry. Only visible once Device Control & Protection is on. See [[Local Energy Manager]]. |

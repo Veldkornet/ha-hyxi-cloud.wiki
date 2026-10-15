@@ -1,6 +1,8 @@
 # 🔧 Device Control
 
-The integration can write control commands to compatible inverters — operating-mode buttons, charge/discharge power targets, peak shaving, battery-protection thresholds, and micro-inverter controls — over the HYXI Cloud API or a [[Local Modbus RS485]] connection. The automated [[Local Energy Manager]] and the `hyxi_cloud.set_battery_mode` action are built on top of these controls.
+The integration can write control commands to compatible devices — operating-mode buttons, charge/discharge power targets, battery-protection thresholds, and micro-inverter controls. The automated [[Local Energy Manager]] and the `hyxi_cloud.set_battery_mode` action are built on top of these controls.
+
+> **Battery control needs a [[Local Modbus RS485]] connection.** HYXI confirmed that battery commands sent with your own (User Authorization) API keys are not forwarded to the inverter; HYXI only forwards them for authorized VPP providers. So a **cloud** entry offers no battery controls, battery protection or Energy Manager (if you had them on, a repair notice explains the change and the options are switched off). Over the cloud, only the **micro inverter** controls below work.
 
 > **Controls are opt-in.** To stop Home Assistant fighting an external device manager or a grid-curtailment schedule, every control entity (mode buttons, power numbers, switches) is hidden until you turn it on:
 >
@@ -10,9 +12,11 @@ The integration can write control commands to compatible inverters — operating
 
 Controls are scoped per device type — each device only gets the controls it actually supports.
 
-## Hybrid Inverter / All-in-One
+## Hybrid Inverter / All-in-One (cloud API reference)
 
-The HYXI API defines these controls by **phase type** (Single-Phase / Three-Phase). The integration auto-detects the phase type and exposes the matching set:
+_Not offered on cloud entries, since HYXI doesn't forward these commands for owners' API keys (see above). Kept for reference: should HYXI open them up, this is how they map._
+
+The HYXI API defines these controls by **phase type** (Single-Phase / Three-Phase), and the integration detects the phase type to pick the matching set:
 
 | Phase | Controls | controlId |
 | :--- | :--- | :--- |
@@ -63,11 +67,11 @@ The cloud phase-type rules above don't apply to a [[Local Modbus RS485]] entry �
 >
 > On the Hybrid there's no "self-consume" setpoint in the scheduling block (and the operating-mode register is read-only), so the **Self-Consume** button there also clears `scheduling_enabled` — it lands in the same state as turning the switch off, because that's the only way to reach the inverter's native self-use behaviour. On the HALO, Self-Consume is VPP mode 3 and dispatch stays on.
 
-Peak shaving and frequency control stay cloud-only — neither register map has a confirmed local equivalent.
+Peak shaving and frequency control aren't available locally — neither register map has a confirmed equivalent.
 
 ## Battery protection
 
-Enabling **Device Control & Protection** also exposes the SOC minimum/maximum protection number entities. These are always respected by the [[Local Energy Manager]] — it manages *within* those limits, never past them.
+On a Local Modbus entry, enabling **Device Control & Protection** also exposes the SOC minimum/maximum protection number entities. These are always respected by the [[Local Energy Manager]] — it manages *within* those limits, never past them.
 
 ## The `hyxi_cloud.set_battery_mode` action
 

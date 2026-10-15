@@ -64,7 +64,7 @@ If you're using an RS485-to-Ethernet gateway rather than a USB adapter, its seri
 
 ## Known caveats
 
-* **HALO control works differently locally than in the cloud.** Over the cloud API, HALO's Power On/Off control is implemented but disabled because HYXI's API rejects it for third-party apps (see [[Supported Devices]]). Over local Modbus, that cloud-specific restriction doesn't apply — HALO gets the same mode buttons (Idle/Charge/Discharge/Self-Consume) and charge/discharge power numbers a three-phase cloud device gets, driven by the register map's VPP dispatch block, plus the [[Local Energy Manager]].
+* **Battery control is local-only.** HYXI's cloud doesn't forward battery commands sent with owners' API keys (see [[Device Control]]). Over local Modbus that restriction doesn't apply: both the HALO and the Hybrid get the mode buttons (Idle/Charge/Discharge/Self-Consume) and charge/discharge power numbers — on the HALO driven by the register map's VPP dispatch block — plus the [[Local Energy Manager]].
 * **Battery Dispatch Control releases the battery — except on a restart.** Turning the switch off, disabling Device Control, or deleting the entry hands the battery back to the inverter's own work mode. A Home Assistant **shutdown or restart does not** — whatever mode was last set stays active until HA comes back and takes over again.
 * **Some writes are still being validated against hardware.** Reads are reliable on both families; the control writes are documented but not all confirmed on a live unit. [`docs/modbus-provenance.md`](https://github.com/Veldkornet/ha-hyxi-cloud/blob/main/docs/modbus-provenance.md) tracks what's confirmed vs. inferred, including whether clearing dispatch cleanly resumes the configured work mode on a real HALO.
 

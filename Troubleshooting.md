@@ -16,8 +16,18 @@ The integration ships a small set of sensors specifically for telling *local har
 2. Create an "Application" to generate your **Access Key (AK)** and **Secret Key (SK)**.
 3. If you get an "Invalid Auth" error, ensure your application status is "Approved" in the HYXi portal.
 
+If HYXI later rejects the keys (for example after you regenerate them), Home Assistant shows a **reauthentication** prompt for the entry; enter the new keys there.
+
+### "These are VPP / Plant Authorization API keys"
+HYXI issues keys with different kinds of authorization. The integration needs **User Authorization** keys, which are what you get when you create an application under your own developer account. VPP Authorization keys can't read your devices' data, so setup and reauthentication refuse them (and Plant Authorization keys) with this message, and an existing entry whose keys turn out to be of either kind asks for new keys.
+
 ## Data not updating
 The HYXi Cloud API typically updates every 5–10 minutes. If the app shows new data but Home Assistant doesn't, wait at least 15 minutes before assuming there is an error.
+
+## Reporting a problem
+Attach both to a bug report:
+* **Debug logs** — **Settings → Devices & Services → HYXI → ⋮ → Enable debug logging**, wait 5–10 minutes, then **Disable debug logging** to download the file. Serial numbers, plant IDs and your address are masked automatically.
+* **Diagnostics** — **Settings → Devices & Services → HYXI → ⋮ → Download diagnostics**. They hold the entry's settings, connection and push status, subscriptions and the latest device data, with API keys, addresses, callback URLs, subscription codes and device names removed and serial numbers replaced by placeholders.
 
 ## Local Modbus (RS485) issues
 _Only relevant if you set up the **Local Modbus** transport instead of the cloud — see [[Local Modbus RS485]]._
@@ -29,10 +39,10 @@ _Only relevant if you set up the **Local Modbus** transport instead of the cloud
 ## Real-Time Push Subscription lockouts
 _Only relevant if you enabled **Real-Time Telemetry & Alarm Push** in Configure._
 
-If registration fails with error `B004002` ("device serial number has been subscribed to repeatedly"), an active or orphaned subscription is still registered on the HYXI Cloud server:
-1. Open your inverter device's **Subscription Status** sensor and check its `known_subscription_codes` attribute (this list persists across integration reinstalls).
+The integration cancels leftover subscriptions for the same devices by itself before subscribing (see [[Real-Time Push]]). If registration still fails with error `B004002` ("device serial number has been subscribed to repeatedly"), the blocking subscription was most likely made with **other API keys**, which this entry can't cancel:
+1. Open the entry's **Real-Time Subscription Status** sensor and check its `subscriptions` attribute: it lists every subscription HYXI holds for this entry's keys.
 2. Go to **Developer Tools > Actions** (or **Services** on older Home Assistant).
-3. Call **HYXI: Cancel Subscription** (`hyxi_cloud.cancel_subscription`) with the subscription code to manually tear it down on HYXI's server.
+3. Call **HYXI: Cancel Subscription** (`hyxi_cloud.cancel_subscription`) with the subscription code. The action is admin-only; with several HYXI Cloud entries, choose the **Entry** whose keys made the subscription if the integration can't tell. A subscription made with keys you no longer use has to be cancelled with those keys.
 
 ## Energy Manager not doing what I expect
 _Only relevant if you enabled the [[Local Energy Manager]]._
@@ -41,6 +51,7 @@ Check the **EM Status** sensor first — it tells you why nothing is happening b
 | Status | Meaning |
 | :--- | :--- |
 | `disabled` | The Energy Manager switch is off, or Device Control & Protection isn't enabled |
+| `stale` | Paused: the inverter's data is older than four poll intervals (at least two minutes). A repair issue explains it; both clear themselves once fresh data arrives |
 | `stopped` | Master switch is off |
 | `cooldown` | Working as intended — waiting out a mode-switch or power-adjust cooldown period |
 | `dry_run` | Dry-Run Mode is on — decisions are logged and events fire, but no commands are sent to the inverter |
@@ -72,7 +83,7 @@ If your data feels "frozen" or "stale," compare these three sensors:
 #### 🔴 Scenario A: Everything is old
 * **Symptoms:** All three sensors show a time from several hours ago.
 * **Likely Cause:** The HYXi Cloud API is down, or your **Access Keys** have expired.
-* **Fix:** Look for a "Repairs" notification in Home Assistant. Click **Reconfigure** to update your keys.
+* **Fix:** If HYXI rejected your keys, Home Assistant shows a **reauthentication** prompt for the entry; enter new keys there. Otherwise HYXI's cloud is likely down: the integration keeps showing the last known values and catches up once it's back.
 
 #### 🟡 Scenario B: Integration is new, but Cloud Sync is old
 * **Symptoms:** *Integration Last Updated* says "Just now," but the others are old.
