@@ -1,21 +1,21 @@
 # Installation Guide
 
-There are two ways to install the HYXI integration. HACS is recommended — it handles updates and dependencies automatically.
+There are two ways to install the HYXI integration. The Marketplace (HACS before Home Assistant 2026.11) is recommended — it handles updates and dependencies automatically.
 
-## Method 1: HACS (Recommended)
+## Method 1: Marketplace / HACS (Recommended)
 
-HYXI is in the **default HACS store**, so no custom-repository step is needed.
+HYXI is in the **default catalog**, so no custom-repository step is needed. From Home Assistant 2026.11 the Marketplace replaces HACS; anything you installed with HACS carries over on its own.
 
-1. Open **HACS** in Home Assistant and search for **HYXI**.
+1. Open **Settings → Marketplace** (Home Assistant 2026.11 and later) or **HACS** (earlier versions) and search for **HYXI**.
 2. Click **Download**.
 3. **Restart Home Assistant.**
 
 <details>
-<summary>Can't find it in HACS?</summary>
+<summary>Can't find it?</summary>
 
 If **HYXI** doesn't appear in search (e.g. an older HACS version), add it as a custom repository first:
 
-1. In HACS, open the **⋮** menu → **Custom repositories**.
+1. Open the **⋮** menu → **Custom repositories**.
 2. Repository `https://github.com/Veldkornet/ha-hyxi-cloud`, category **Integration** → **Add**.
 3. Search for and download **HYXI** as above.
 
@@ -23,7 +23,14 @@ If **HYXI** doesn't appear in search (e.g. an older HACS version), add it as a c
 
 ### Trying upcoming features (beta channel)
 
-New features are sometimes in pre-releases (`vX.Y.Z-beta.N`) before they reach stable:
+New features are sometimes in pre-releases (`vX.Y.Z-beta.N`) before they reach stable.
+
+**Home Assistant 2026.11 and later (Marketplace)**
+
+- **Try a beta once:** open **HYXI** in **Settings → Marketplace** → the **⋮** menu → **Download another version**, pick a `-beta` version, then **restart Home Assistant**.
+- **Get betas offered as updates:** go to **Settings → Devices & services → Entities**, show disabled entities and search for **HYXI Pre-release**. Enable it, wait for the reload, then turn it on. The switch only affects HYXI, not other Marketplace items. If you had beta versions turned on for HYXI in HACS before upgrading, it's already on.
+
+**Earlier versions (HACS)**
 
 1. In HACS, open **HYXI** → the **⋮** menu → **Redownload**.
 2. Under **Need a different version?**, pick a `-beta` version.
