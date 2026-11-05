@@ -18,8 +18,10 @@ The integration ships a small set of sensors specifically for telling *local har
 
 If HYXI later rejects the keys (for example after you regenerate them), Home Assistant shows a **reauthentication** prompt for the entry; enter the new keys there.
 
-### "These are VPP / Plant Authorization API keys"
-HYXI issues keys with different kinds of authorization. The integration needs **User Authorization** keys, which are what you get when you create an application under your own developer account. VPP Authorization keys can't read your devices' data, so setup and reauthentication refuse them (and Plant Authorization keys) with this message, and an existing entry whose keys turn out to be of either kind asks for new keys.
+### "These are VPP Authorization API keys"
+HYXI issues keys with different kinds of authorization. The integration works with **User Authorization** keys (an application under your own developer account) and **Plant Authorization** keys. **VPP Authorization** keys can't read your devices' data, so setup and reauthentication refuse them with this message, and an existing entry whose keys turn out to be VPP keys asks for new ones.
+
+If you use **Plant Authorization** keys and setup reports no plants or devices, check the key's **Review Status** on the authentication dashboard. If it still says **Pending**, open the key's **Authorization URL** (also on the dashboard under "Authorization URL") and approve access to your plant.
 
 ## Data not updating
 The HYXi Cloud API typically updates every 5–10 minutes. If the app shows new data but Home Assistant doesn't, wait at least 15 minutes before assuming there is an error.

@@ -72,7 +72,9 @@ It authenticates with Open API credentials instead.
 1. Log in to the [HYXIPower Developer Platform](https://open.hyxicloud.com/#/quickStart) using the **same email address** your devices are registered to in the HYXi app.
 2. Create an **Application** to generate an **Access Key (AK)** and **Secret Key (SK)**.
 
-These are **User Authorization** keys, which is what the integration needs. Keys with VPP or Plant Authorization are refused at setup with a message saying so (see [[Troubleshooting]]).
+The integration accepts **User Authorization** or **Plant Authorization** keys. VPP Authorization keys are refused at setup with a message saying so (see [[Troubleshooting]]).
+
+**Plant Authorization keys need one more step.** Creating them gives you an **Authorization URL**. You can find it again on the developer dashboard under the "Authorization URL" heading if you didn't copy it. Open that link, log in with your HYXi account and **approve** access to your plant. The key's **Review Status** on the authentication dashboard then changes from **Pending** to **Approved**. Until it does, the keys can't see your plant and setup finds no devices.
 
 ### Adding the integration
 
