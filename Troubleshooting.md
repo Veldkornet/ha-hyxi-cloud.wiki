@@ -28,7 +28,7 @@ The HYXi Cloud API typically updates every 5–10 minutes. If the app shows new 
 
 ## Reporting a problem
 Attach both to a bug report:
-* **Debug logs** — **Settings → Devices & Services → HYXI → ⋮ → Enable debug logging**, wait 5–10 minutes, then **Disable debug logging** to download the file. Serial numbers, plant IDs and your address are masked automatically.
+* **Debug logs** — **Settings → Devices & Services → HYXI → ⋮ → Enable debug logging**, wait 5–10 minutes, then **Disable debug logging** to download the file. Home Assistant saves its **full** log, including other integrations' lines, so attach only the lines that mention `hyxi` and check them before posting. This integration's own lines mask serial numbers, plant IDs and your address; other integrations' lines may not.
 * **Diagnostics** — **Settings → Devices & Services → HYXI → ⋮ → Download diagnostics**. They hold the entry's settings, connection and push status, subscriptions and the latest device data, with API keys, addresses, callback URLs, subscription codes and device names removed and serial numbers replaced by placeholders.
 
 ## Local Modbus (RS485) issues

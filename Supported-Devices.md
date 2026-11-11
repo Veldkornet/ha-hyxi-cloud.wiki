@@ -22,7 +22,7 @@ Unfortunately, HYXI doesn't publish which fields each device type reports, so th
 Do you own a **String Inverter, Micro Inverter, Standalone Battery, or Multiple Batteries**? Your data can help move these to ✅ Tested — multiple batteries behind one inverter would be a great addition to confirm.
 
 1. Enable Debug Logging in Home Assistant for this integration (steps below).
-2. Open a [GitHub Issue](https://github.com/Veldkornet/ha-hyxi-cloud/issues/new?template=new_device.yml) with a snippet of the debug log output (mask or remove real serial numbers if you prefer — recent releases mask them automatically).
+2. Open a [GitHub Issue](https://github.com/Veldkornet/ha-hyxi-cloud/issues/new?template=new_device.yml) with the debug log lines that mention `hyxi`. This integration masks serial numbers in its own lines, but the downloaded file is Home Assistant's full log, so don't attach it as a whole.
 3. We verify the sensor mappings and update the integration.
 
 ---
@@ -57,6 +57,7 @@ Sample log snippet (serial numbers and other identifiers are masked automaticall
 5. Click the three vertical dots (⋮) next to the HYXI configuration entry and select **Reload**.
 6. Wait 5–10 minutes to let the integration complete at least one or two fetch cycles.
 7. Go back to the same menu and click **Disable debug logging** — Home Assistant will prompt you to save the log file.
+   _The file is Home Assistant's **full** log, not just this integration's. Before sharing it, keep only the lines that mention `hyxi` and check them: other integrations' lines may hold addresses, tokens or other personal data._
 8. Alternatively, find the logs under **System > Logs** (you may need **Show raw logs** from the three-dot menu to see them).
 
 _If you don't see "Enable Debug Logging," check that your user profile has Advanced Mode enabled (below)._
